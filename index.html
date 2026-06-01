@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldPulse — Global Media Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0e;
+    --surface: #141416;
+    --surface2: #1c1c20;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888580;
+    --faint: #3a3936;
+    --accent: #e8c87a;
+    --accent2: #c9a84c;
+    --red: #e05a4a;
+    --blue: #4a8fe0;
+    --green: #4ab87a;
+    --tag-bg: rgba(232,200,122,0.1);
+    --tag-text: #e8c87a;
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Newsreader', Georgia, serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    border-bottom: 1px solid var(--border2);
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .masthead-left { flex: 1; min-width: 240px; }
+  .masthead-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .masthead-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .masthead-title span { color: var(--accent); }
+  .masthead-tagline {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+  .live-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    padding: 1.5rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+    max-width: 500px;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 0.7rem 1rem 0.7rem 2.8rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .region-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .rfbtn {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .rfbtn:hover, .rfbtn.active {
+    background: var(--tag-bg);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: calc(100vh - 200px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+    position: sticky;
+    top: 0;
+  }
+  .sidebar-section {
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-region {
+    padding: 0.7rem 1.25rem 0.4rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-top: 0.5rem;
+  }
+  .country-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.55rem 1.25rem;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.1s;
+    font-size: 0.9rem;
+    font-family: 'Newsreader', serif;
+  }
+  .country-btn:hover { background: var(--surface2); }
+  .country-btn.active {
+    background: var(--surface2);
+    border-left: 2px solid var(--accent);
+  }
+  .flag { font-size: 18px; line-height: 1; }
+  .cname { flex: 1; }
+  .csource-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* MAIN CONTENT */
+  .main-content {
+    padding: 2rem 2.5rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 200px);
+  }
+
+  .welcome {
+    text-align: center;
+    padding: 4rem 2rem;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .welcome-globe {
+    font-size: 64px;
+    margin-bottom: 1.5rem;
+    filter: grayscale(0.3);
+  }
+  .welcome h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .welcome p {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* COUNTRY HEADER */
+  .country-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ch-flag { font-size: 48px; line-height: 1; }
+  .ch-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .ch-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.2rem;
+  }
+
+  /* SOURCE TABS */
+  .source-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .stab {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stab:hover { background: var(--surface2); color: var(--text); }
+  .stab.active { background: var(--tag-bg); border-color: var(--accent2); color: var(--accent); }
+  .stab-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-state { background: rgba(224,90,74,0.2); color: var(--red); }
+  .badge-public { background: rgba(74,143,224,0.2); color: var(--blue); }
+  .badge-popular { background: rgba(74,184,122,0.2); color: var(--green); }
+
+  /* ARTICLES */
+  .source-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    gap: 1rem;
+  }
+  .source-meta-info h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .source-meta-info p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    font-style: italic;
+  }
+  .source-link {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border2);
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .source-link:hover { color: var(--accent); border-color: var(--accent2); }
+
+  .articles-grid {
+    display: grid;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+  .article-item {
+    background: var(--surface);
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+  .article-item:hover { background: var(--surface2); }
+  .article-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--faint);
+    padding-top: 3px;
+    min-width: 20px;
+  }
+  .article-body { flex: 1; }
+  .article-title {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .article-meta {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 0.75rem;
+  }
+  .article-arrow {
+    color: var(--faint);
+    font-size: 14px;
+    padding-top: 3px;
+    transition: color 0.15s;
+  }
+  .article-item:hover .article-arrow { color: var(--accent); }
+
+  /* LOADING / ERROR */
+  .loading-state {
+    padding: 3rem;
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 0.95rem;
+  }
+  .loading-spinner {
+    display: inline-block;
+    width: 24px; height: 24px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-state {
+    padding: 2rem;
+    background: rgba(224,90,74,0.06);
+    border: 1px solid rgba(224,90,74,0.2);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .error-state strong { color: var(--red); font-family: 'Syne', sans-serif; font-size: 0.85rem; }
+
+  .translate-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .translate-btn:hover:not(:disabled) { background: var(--surface2); color: var(--text); }
+  .translate-btn:disabled { opacity: 0.5; cursor: default; }
+  .translate-btn.translated { border-color: var(--accent2); color: var(--accent); background: var(--tag-bg); }
+
+  details summary::-webkit-details-marker { color: var(--muted); }
+
+  .disclaimer {
+    font-size: 0.78rem;
+    color: var(--faint);
+    font-style: italic;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; position: relative; border-right: none; border-bottom: 1px solid var(--border); }
+    .main-content { max-height: none; }
+    .masthead { padding: 1.5rem; }
+    .search-wrap { padding: 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <div class="masthead-eyebrow">Global Media Monitor</div>
+    <div class="masthead-title">World<span>Pulse</span></div>
+    <div class="masthead-tagline">What the world is reading, right now.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+    <div class="live-dot">Live feeds</div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <label style="font-family:'Syne',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">Anthropic key</label>
+      <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off"
+        style="background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:0.35rem 0.7rem;color:var(--text);font-family:'Syne',sans-serif;font-size:11px;outline:none;width:200px;">
+      <span id="key-status" style="font-family:'Syne',sans-serif;font-size:10px;color:var(--muted);">needed for translation</span>
+    </div>
+  </div>
+</header>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search country or region…" autocomplete="off">
+  </div>
+  <div class="region-filters">
+    <button class="rfbtn active" data-region="all">All</button>
+    <button class="rfbtn" data-region="Europe">Europe</button>
+    <button class="rfbtn" data-region="Asia">Asia</button>
+    <button class="rfbtn" data-region="Americas">Americas</button>
+    <button class="rfbtn" data-region="Middle East">Middle East</button>
+    <button class="rfbtn" data-region="Africa">Africa</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content" id="main">
+    <div class="welcome">
+      <div class="welcome-globe">🌍</div>
+      <h2>Select a country to begin</h2>
+      <p>Browse live headlines from state-affiliated, public broadcasters, and popular media outlets around the world. See what people are actually reading.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+const COUNTRIES = [
+  {
+    name: "United States", flag: "🇺🇸", region: "Americas",
+    desc: "The world's largest media market — pluralistic, commercially dominant, politically polarized.",
+    sources: [
+      { name: "C-SPAN", type: "state", desc: "Congressional public affairs network; government proceedings", rss: "https://www.c-span.org/rss/latest.xml", url: "https://c-span.org" },
+      { name: "PBS NewsHour", type: "public", desc: "Publicly funded national broadcast news", rss: "https://www.pbs.org/newshour/feeds/rss/headlines", url: "https://pbs.org/newshour" },
+      { name: "NPR News", type: "public", desc: "National Public Radio — most-listened public broadcaster", rss: "https://feeds.npr.org/1001/rss.xml", url: "https://npr.org" },
+      { name: "AP News", type: "popular", desc: "Non-profit wire service, read by millions globally", rss: "https://rsshub.app/apnews/topics/apf-topnews", url: "https://apnews.com" }
+    ]
+  },
+  {
+    name: "United Kingdom", flag: "🇬🇧", region: "Europe",
+    desc: "Home to some of the world's most influential and oldest media institutions.",
+    sources: [
+      { name: "BBC News", type: "public", desc: "The world's largest public broadcaster; license-fee funded", rss: "http://feeds.bbci.co.uk/news/rss.xml", url: "https://bbc.co.uk/news" },
+      { name: "The Guardian", type: "popular", desc: "Progressive broadsheet; owned by nonprofit Scott Trust", rss: "https://www.theguardian.com/world/rss", url: "https://theguardian.com" },
+      { name: "The Times", type: "popular", desc: "Conservative broadsheet; Rupert Murdoch's News UK", rss: "https://www.thetimes.co.uk/rss/news", url: "https://thetimes.co.uk" }
+    ]
+  },
+  {
+    name: "France", flag: "🇫🇷", region: "Europe",
+    desc: "A strong tradition of state-supported journalism alongside fiercely independent press.",
+    sources: [
+      { name: "France 24", type: "state", desc: "International French state broadcaster (like BBC World)", rss: "https://www.france24.com/en/rss", url: "https://france24.com" },
+      { name: "Le Monde", type: "popular", desc: "Flagship French newspaper of record; left-leaning", rss: "https://www.lemonde.fr/rss/une.xml", url: "https://lemonde.fr" },
+      { name: "RFI English", type: "state", desc: "Radio France Internationale — France's global voice", rss: "https://www.rfi.fr/en/rss", url: "https://rfi.fr/en" }
+    ]
+  },
+  {
+    name: "Germany", flag: "🇩🇪", region: "Europe",
+    desc: "Federal public broadcasting model; one of Europe's most media-literate societies.",
+    sources: [
+      { name: "Deutsche Welle", type: "public", desc: "Germany's international public broadcaster, English edition", rss: "https://rss.dw.com/xml/rss-en-top", url: "https://dw.com/en" },
+      { name: "Der Spiegel", type: "popular", desc: "Germany's most widely read news magazine", rss: "https://www.spiegel.de/international/index.rss", url: "https://spiegel.de/international" }
+    ]
+  },
+  {
+    name: "Russia", flag: "🇷🇺", region: "Europe",
+    desc: "State dominates major TV. Independent outlets largely operate in exile or underground.",
+    sources: [
+      { name: "RT (Russia Today)", type: "state", desc: "Kremlin-funded international broadcaster; government narrative", rss: "https://www.rt.com/rss/news/", url: "https://rt.com" },
+      { name: "TASS", type: "state", desc: "Official Russian state news agency, founded 1904", rss: "https://tass.com/rss/v2.xml", url: "https://tass.com" },
+      { name: "Meduza", type: "popular", desc: "Independent Russian journalism; operates from Latvia in exile", rss: "https://meduza.io/rss/all", url: "https://meduza.io/en" }
+    ]
+  },
+  {
+    name: "China", flag: "🇨🇳", region: "Asia",
+    desc: "All major media state-controlled. Xi Jinping declared media must 'share the same surname as the Party.'",
+    sources: [
+      { name: "Xinhua", type: "state", desc: "Official state news agency of the People's Republic of China", rss: "https://www.xinhuanet.com/english/rss/worldrss.xml", url: "https://xinhuanet.com/english" },
+      { name: "People's Daily", type: "state", desc: "Official newspaper of the Chinese Communist Party", rss: "http://en.people.cn/rss/90780.xml", url: "https://en.people.cn" },
+      { name: "CGTN", type: "state", desc: "China Global Television Network; China's international voice", rss: "https://www.cgtn.com/subscribe/feeds/", url: "https://cgtn.com" },
+      { name: "Global Times", type: "state", desc: "Nationalist tabloid; known for hawkish commentary", rss: "https://www.globaltimes.cn/rss/outbrain.xml", url: "https://globaltimes.cn" }
+    ]
+  },
+  {
+    name: "Japan", flag: "🇯🇵", region: "Asia",
+    desc: "A mix of public broadcasting and major commercial press with high editorial standards.",
+    sources: [
+      { name: "NHK World", type: "public", desc: "Japan's national public broadcaster, English service", rss: "https://www3.nhk.or.jp/rss/news/cat0.xml", url: "https://nhk.or.jp/nhkworld" },
+      { name: "Japan Times", type: "popular", desc: "Japan's oldest English-language newspaper", rss: "https://www.japantimes.co.jp/feed/", url: "https://japantimes.co.jp" },
+      { name: "Asahi Shimbun", type: "popular", desc: "Second-largest Japanese daily; center-left, internationally respected", rss: "https://www.asahi.com/rss/asahi/newsheadlines.rdf", url: "https://asahi.com" }
+    ]
+  },
+  {
+    name: "India", flag: "🇮🇳", region: "Asia",
+    desc: "World's largest media market by outlets. Highly fragmented across languages and political leanings.",
+    sources: [
+      { name: "Doordarshan", type: "state", desc: "India's national public broadcaster, government-owned", rss: "https://ddnews.gov.in/en/rss.xml", url: "https://ddnews.gov.in" },
+      { name: "NDTV", type: "popular", desc: "Leading English-language news channel; credible and independent", rss: "https://feeds.feedburner.com/ndtvnews-latest", url: "https://ndtv.com" },
+      { name: "The Hindu", type: "popular", desc: "Historic English daily; internationally respected, left-leaning", rss: "https://www.thehindu.com/news/national/feeder/default.rss", url: "https://thehindu.com" },
+      { name: "Times of India", type: "popular", desc: "Most-read English daily in India; center-right", rss: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms", url: "https://timesofindia.com" }
+    ]
+  },
+  {
+    name: "South Korea", flag: "🇰🇷", region: "Asia",
+    desc: "Vibrant free press with public and commercial broadcasters.",
+    sources: [
+      { name: "KBS World", type: "public", desc: "Korea Broadcasting System; public broadcaster's English service", rss: "https://world.kbs.co.kr/service/news_meta_view.htm?lang=e&board_seq=0", url: "https://world.kbs.co.kr" },
+      { name: "Korea Herald", type: "popular", desc: "South Korea's largest English daily newspaper", rss: "http://www.koreaherald.com/rss/prime.xml", url: "https://koreaherald.com" }
+    ]
+  },
+  {
+    name: "Iran", flag: "🇮🇷", region: "Middle East",
+    desc: "Press heavily controlled by the Islamic Republic. Independent journalism severely restricted.",
+    sources: [
+      { name: "Press TV", type: "state", desc: "English-language state broadcaster; Iranian government narrative", rss: "https://www.presstv.ir/RSS/", url: "https://presstv.ir" },
+      { name: "IRNA", type: "state", desc: "Islamic Republic News Agency; official state wire service", rss: "https://en.irna.ir/rss.xml", url: "https://en.irna.ir" }
+    ]
+  },
+  {
+    name: "Qatar", flag: "🇶🇦", region: "Middle East",
+    desc: "Al Jazeera is globally influential; state-funded but editorially independent in practice.",
+    sources: [
+      { name: "Al Jazeera", type: "public", desc: "Qatari state-funded; editorially independent international voice", rss: "https://www.aljazeera.com/xml/rss/all.xml", url: "https://aljazeera.com" },
+      { name: "Qatar Tribune", type: "popular", desc: "English-language Qatari daily", rss: "https://www.qatar-tribune.com/rss/", url: "https://qatar-tribune.com" }
+    ]
+  },
+  {
+    name: "Israel", flag: "🇮🇱", region: "Middle East",
+    desc: "Diverse press landscape; tension between public broadcasting and political influence.",
+    sources: [
+      { name: "Haaretz", type: "popular", desc: "Liberal broadsheet; internationally respected, critical of government", rss: "https://www.haaretz.com/cmlink/1.628765", url: "https://haaretz.com" },
+      { name: "Jerusalem Post", type: "popular", desc: "Center-right English daily; widely read internationally", rss: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx", url: "https://jpost.com" }
+    ]
+  },
+  {
+    name: "Saudi Arabia", flag: "🇸🇦", region: "Middle East",
+    desc: "Media controlled by the state; limited press freedom, reforms under Vision 2030.",
+    sources: [
+      { name: "Saudi Gazette", type: "state", desc: "English-language government-aligned daily", rss: "https://saudigazette.com.sa/rss", url: "https://saudigazette.com.sa" },
+      { name: "Arab News", type: "popular", desc: "Saudi-based English daily; moderate government-adjacent stance", rss: "https://www.arabnews.com/rss.xml", url: "https://arabnews.com" }
+    ]
+  },
+  {
+    name: "South Africa", flag: "🇿🇦", region: "Africa",
+    desc: "One of Africa's freest press environments; constitutionally protected media.",
+    sources: [
+      { name: "SABC News", type: "public", desc: "South African Broadcasting Corporation; public broadcaster", rss: "https://www.sabcnews.com/sabcnews/feed/", url: "https://sabcnews.com" },
+      { name: "Daily Maverick", type: "popular", desc: "Independent investigative news; critically acclaimed", rss: "https://www.dailymaverick.co.za/feed/", url: "https://dailymaverick.co.za" }
+    ]
+  },
+  {
+    name: "Nigeria", flag: "🇳🇬", region: "Africa",
+    desc: "Africa's most populous country; vibrant but challenged press landscape.",
+    sources: [
+      { name: "Channels TV", type: "popular", desc: "Nigeria's most-watched independent TV news network", rss: "https://www.channelstv.com/feed/", url: "https://channelstv.com" },
+      { name: "The Punch", type: "popular", desc: "Nigeria's most widely read daily newspaper", rss: "https://punchng.com/feed/", url: "https://punchng.com" }
+    ]
+  },
+  {
+    name: "Egypt", flag: "🇪🇬", region: "Africa",
+    desc: "Press largely state-aligned since 2013; independent media operates with restrictions.",
+    sources: [
+      { name: "Al-Ahram", type: "state", desc: "Egypt's oldest and largest state-owned newspaper, founded 1875", rss: "http://english.ahram.org.eg/ServicesRSS.aspx", url: "https://english.ahram.org.eg" },
+      { name: "Egypt Independent", type: "popular", desc: "English-language Egyptian news portal", rss: "https://egyptindependent.com/feed/", url: "https://egyptindependent.com" }
+    ]
+  },
+  {
+    name: "Brazil", flag: "🇧🇷", region: "Americas",
+    desc: "Largest media market in Latin America; diverse but concentrated in a few conglomerates.",
+    sources: [
+      { name: "Agência Brasil", type: "state", desc: "Brazil's official public news agency; government-funded", rss: "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml", url: "https://agenciabrasil.ebc.com.br" },
+      { name: "Folha de S.Paulo", type: "popular", desc: "Brazil's largest-circulation newspaper; center-left", rss: "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml", url: "https://folha.uol.com.br" }
+    ]
+  },
+  {
+    name: "Mexico", flag: "🇲🇽", region: "Americas",
+    desc: "Press freedom challenged by violence and political pressure; vibrant independent journalism.",
+    sources: [
+      { name: "El Universal", type: "popular", desc: "Mexico's oldest continuously published daily", rss: "https://www.eluniversal.com.mx/rss.xml", url: "https://eluniversal.com.mx" },
+      { name: "Proceso", type: "popular", desc: "Investigative weekly; critical of power", rss: "https://www.proceso.com.mx/rss/noticias.rss", url: "https://proceso.com.mx" }
+    ]
+  },
+  {
+    name: "Australia", flag: "🇦🇺", region: "Americas",
+    desc: "Strong public broadcasting tradition alongside Murdoch-dominated commercial press.",
+    sources: [
+      { name: "ABC News AU", type: "public", desc: "Australian Broadcasting Corporation; independent public broadcaster", rss: "https://www.abc.net.au/news/feed/51120/rss.xml", url: "https://abc.net.au/news" },
+      { name: "The Australian", type: "popular", desc: "National daily; Rupert Murdoch's News Corp flagship", rss: "https://www.theaustralian.com.au/feed", url: "https://theaustralian.com.au" }
+    ]
+  },
+  {
+    name: "Turkey", flag: "🇹🇷", region: "Europe",
+    desc: "Press freedom significantly curtailed under Erdoğan; most major outlets government-aligned.",
+    sources: [
+      { name: "TRT World", type: "state", desc: "Turkish Radio and Television; state international broadcaster", rss: "https://www.trtworld.com/rss", url: "https://trtworld.com" },
+      { name: "Hürriyet Daily News", type: "popular", desc: "Largest English-language Turkish newspaper", rss: "https://www.hurriyetdailynews.com/rss", url: "https://hurriyetdailynews.com" }
+    ]
+  },
+  {
+    name: "Venezuela", flag: "🇻🇪", region: "Americas",
+    desc: "Heavily state-controlled media under Maduro; independent journalism severely restricted.",
+    sources: [
+      { name: "Telesur", type: "state", desc: "Pan-Latin American state broadcaster; Bolivarian government perspective", rss: "https://www.telesurenglish.net/rss/telesurenglish.rss", url: "https://telesurenglish.net" }
+    ]
+  },
+  {
+    name: "North Korea", flag: "🇰🇵", region: "Asia",
+    desc: "All media is state-controlled; KCNA is the sole official source of news.",
+    sources: [
+      { name: "KCNA Watch", type: "state", desc: "Monitored feed of Korean Central News Agency — state dispatches only", rss: "https://kcnawatch.org/newstream/atom/", url: "https://kcnawatch.org" }
+    ]
+  }
+];
+
+const PROXY = "https://api.allorigins.win/raw?url=";
+
+function typeLabel(type) {
+  const map = { state: "State", public: "Public", popular: "Popular" };
+  return map[type] || type;
+}
+function typeBadgeClass(type) {
+  const map = { state: "badge-state", public: "badge-public", popular: "badge-popular" };
+  return map[type] || "";
+}
+
+let currentCountry = null;
+let currentSourceIdx = 0;
+let allCountries = [...COUNTRIES];
+
+function renderSidebar(filter = "", region = "all") {
+  const sidebar = document.getElementById("sidebar");
+  const regions = [...new Set(COUNTRIES.map(c => c.region))];
+  let html = "";
+  for (const r of regions) {
+    if (region !== "all" && region !== r) continue;
+    const countries = COUNTRIES.filter(c => c.region === r && (
+      !filter || c.name.toLowerCase().includes(filter.toLowerCase())
+    ));
+    if (!countries.length) continue;
+    html += `<div class="sidebar-section"><div class="sidebar-region">${r}</div>`;
+    for (const c of countries) {
+      const active = currentCountry && currentCountry.name === c.name ? " active" : "";
+      html += `<button class="country-btn${active}" onclick="selectCountry('${c.name}')">
+        <span class="flag">${c.flag}</span>
+        <span class="cname">${c.name}</span>
+        <span class="csource-count">${c.sources.length}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  sidebar.innerHTML = html || `<div style="padding:2rem 1.5rem;color:var(--muted);font-style:italic;font-size:0.9rem;">No countries found.</div>`;
+}
+
+function selectCountry(name) {
+  currentCountry = COUNTRIES.find(c => c.name === name);
+  currentSourceIdx = 0;
+  renderSidebar(document.getElementById("search").value, document.querySelector(".rfbtn.active")?.dataset.region || "all");
+  renderMain();
+}
+
+function renderMain() {
+  const main = document.getElementById("main");
+  if (!currentCountry) {
+    main.innerHTML = `<div class="welcome"><div class="welcome-globe">🌍</div><h2>Select a country to begin</h2><p>Browse live headlines from state-affiliated, public broadcasters, and popular media outlets around the world.</p></div>`;
+    return;
+  }
+  const c = currentCountry;
+  let tabs = c.sources.map((s, i) => `
+    <button class="stab ${i === currentSourceIdx ? "active" : ""}" onclick="selectSource(${i})">
+      ${s.name}
+      <span class="stab-badge ${typeBadgeClass(s.type)}">${typeLabel(s.type)}</span>
+    </button>`).join("");
+
+  main.innerHTML = `
+    <div class="country-header">
+      <div class="ch-flag">${c.flag}</div>
+      <div>
+        <div class="ch-name">${c.name}</div>
+        <div class="ch-desc">${c.desc}</div>
+      </div>
+    </div>
+    <div class="source-tabs">${tabs}</div>
+    <div id="feed-area"><div class="loading-state"><div class="loading-spinner"></div><br>Fetching live headlines…</div></div>
+    <div class="disclaimer">Sources are fetched live via RSS. Article content and editorial positions reflect each outlet's independence or state affiliation as noted. WorldPulse does not endorse any publication.</div>
+  `;
+
+  loadFeed(c.sources[currentSourceIdx]);
+}
+
+function selectSource(idx) {
+  currentSourceIdx = idx;
+  renderMain();
+}
+
+// Stores raw titles for translation
+let lastFetchedTitles = [];
+let lastFetchedLinks = [];
+let lastFetchedDates = [];
+let lastSource = null;
+let translated = false;
+
+async function loadFeed(source) {
+  const area = document.getElementById("feed-area");
+  translated = false;
+  lastSource = source;
+
+  const proxyUrl = `rss-proxy.php?url=${encodeURIComponent(source.rss)}`;
+  let xml = null;
+  let debugInfo = { status: null, body_preview: null, error: null };
+
+  try {
+    const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(12000) });
+    debugInfo.status = res.status;
+    const text = await res.text();
+    debugInfo.body_preview = text.substring(0, 300).replace(/</g, '&lt;');
+
+    if (!res.ok) {
+      debugInfo.error = `HTTP ${res.status}`;
+    } else if (text.includes("<item") || text.includes("<entry")) {
+      xml = text;
+    } else {
+      debugInfo.error = "Response did not contain RSS items or Atom entries";
+    }
+  } catch (e) {
+    debugInfo.error = e.message || String(e);
+  }
+
+  if (!xml) {
+    area.innerHTML = `
+      <div class="error-state">
+        <strong>Feed unavailable</strong> — could not load RSS from <em>${source.name}</em>.
+        <br><br>
+        <a href="${source.url}" target="_blank" style="color:var(--accent);text-decoration:none;">Visit ${source.name} directly →</a>
+        <br><br>
+        <details style="margin-top:0.5rem;">
+          <summary style="cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Debug info</summary>
+          <div style="margin-top:0.75rem;font-family:monospace;font-size:12px;line-height:1.7;color:var(--muted);background:var(--bg);padding:0.75rem;border-radius:4px;overflow-x:auto;">
+            <div><strong style="color:var(--text)">Proxy URL:</strong> ${proxyUrl}</div>
+            <div><strong style="color:var(--text)">RSS URL:</strong> ${source.rss}</div>
+            <div><strong style="color:var(--text)">HTTP Status:</strong> ${debugInfo.status ?? 'no response'}</div>
+            <div><strong style="color:var(--text)">Error:</strong> ${debugInfo.error ?? 'none'}</div>
+            <div style="margin-top:0.5rem;"><strong style="color:var(--text)">Response preview:</strong><br><span style="opacity:0.7">${debugInfo.body_preview ?? '(empty)'}</span></div>
+          </div>
+        </details>
+      </div>`;
+    return;
+  }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, "text/xml");
+  const items = [...doc.querySelectorAll("item, entry")].slice(0, 15);
+
+  if (!items.length) {
+    area.innerHTML = `<div class="error-state"><strong>No articles found</strong><br>Feed parsed OK but returned no items. <a href="${source.url}" target="_blank" style="color:var(--accent);text-decoration:none;">Visit ${source.name} →</a></div>`;
+    return;
+  }
+
+  lastFetchedTitles = [];
+  lastFetchedLinks = [];
+  lastFetchedDates = [];
+
+  items.forEach((item) => {
+    const title = item.querySelector("title")?.textContent?.trim() || "Untitled";
+    const link = item.querySelector("link")?.textContent?.trim()
+      || item.querySelector("link")?.getAttribute("href")
+      || source.url;
+    const pubDate = item.querySelector("pubDate, published, updated")?.textContent?.trim() || "";
+    const cleanTitle = title.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+    lastFetchedTitles.push(cleanTitle);
+    lastFetchedLinks.push(link);
+    lastFetchedDates.push(pubDate);
+  });
+
+  renderArticles(lastFetchedTitles, false);
+}
+
+function renderArticles(titles, isTranslated) {
+  const area = document.getElementById("feed-area");
+  const source = lastSource;
+  const needsTranslation = !isTranslated && titles.some(t => /[^\x00-\x7F]/.test(t));
+
+  let articlesHtml = titles.map((title, i) => {
+    const link = lastFetchedLinks[i] || source.url;
+    const pubDate = lastFetchedDates[i] || "";
+    const dateStr = pubDate ? new Date(pubDate).toLocaleDateString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    return `<a class="article-item" href="${link}" target="_blank" rel="noopener">
+      <span class="article-num">${String(i+1).padStart(2,"0")}</span>
+      <div class="article-body">
+        <div class="article-title">${title}</div>
+        ${dateStr ? `<div class="article-meta"><span>${dateStr}</span></div>` : ""}
+      </div>
+      <span class="article-arrow">→</span>
+    </a>`;
+  }).join("");
+
+  const translateBtn = isTranslated
+    ? `<button class="translate-btn translated" onclick="revertTranslation()">✓ Translated — show original</button>`
+    : `<button class="translate-btn" onclick="translateHeadlines()">🌐 Translate to English</button>`;
+
+  area.innerHTML = `
+    <div class="source-meta">
+      <div class="source-meta-info">
+        <h3>${source.name}</h3>
+        <p>${source.desc}</p>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        ${translateBtn}
+        <a class="source-link" href="${source.url}" target="_blank" rel="noopener">Visit site →</a>
+      </div>
+    </div>
+    <div class="articles-grid">${articlesHtml}</div>`;
+}
+
+function revertTranslation() {
+  renderArticles(lastFetchedTitles, false);
+}
+
+async function translateHeadlines() {
+  const apiKey = document.getElementById('apikey').value.trim();
+  if (!apiKey) {
+    document.getElementById('apikey').focus();
+    document.getElementById('key-status').textContent = '← enter your key first';
+    document.getElementById('key-status').style.color = 'var(--red)';
+    return;
+  }
+
+  const btn = document.querySelector('.translate-btn');
+  if (btn) { btn.textContent = '⏳ Translating…'; btn.disabled = true; }
+
+  const numbered = lastFetchedTitles.map((t, i) => `${i+1}. ${t}`).join('\n');
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: `Translate the following numbered news headlines to English. Return ONLY the translated headlines in the exact same numbered format (e.g. "1. Headline here"), one per line, with no extra commentary.\n\n${numbered}`
+        }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const raw = data?.content?.[0]?.text || "";
+
+    const translatedTitles = raw.split('\n')
+      .filter(l => /^\d+\./.test(l.trim()))
+      .map(l => l.replace(/^\d+\.\s*/, '').trim());
+
+    if (translatedTitles.length >= lastFetchedTitles.length * 0.8) {
+      while (translatedTitles.length < lastFetchedTitles.length)
+        translatedTitles.push(lastFetchedTitles[translatedTitles.length]);
+      document.getElementById('key-status').textContent = '✓ key valid';
+      document.getElementById('key-status').style.color = 'var(--green)';
+      renderArticles(translatedTitles, true);
+    } else {
+      throw new Error("Unexpected response format");
+    }
+  } catch (e) {
+    const btn2 = document.querySelector('.translate-btn');
+    if (btn2) {
+      btn2.textContent = '⚠ Failed: ' + e.message + ' — retry?';
+      btn2.disabled = false;
+      btn2.onclick = translateHeadlines;
+    }
+  }
+}
+
+// Init
+renderSidebar();
+
+document.getElementById("search").addEventListener("input", e => {
+  renderSidebar(e.target.value, document.querySelector(".rfbtn.active")?.dataset.region || "all");
+});
+
+document.querySelectorAll(".rfbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".rfbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSidebar(document.getElementById("search").value, btn.dataset.region);
+  });
+});
+</script>
+</body>
+</html>
